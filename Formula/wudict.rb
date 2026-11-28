@@ -1,0 +1,83 @@
+class Wudict < Formula
+  desc "Local dictionary server for the browser: MDict, StarDict, DSL, ZIM and more"
+  homepage "https://wudict.legbehindneck.com"
+  url "https://github.com/wuweidict/wudict/archive/refs/tags/v3.7.11.tar.gz"
+  sha256 "3cb407b75d899c873cfdb1d158cab94bdbaf77052e1b762ccb87966098b4453e"
+  license "GPL-3.0-or-later"
+  head "https://github.com/wuweidict/wudict.git", branch: "master"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
+
+  depends_on "go" => :build
+
+  # `test do` serves on a free loopback port; the build itself stays offline
+  allow_network_access! :test
+
+  def fetch
+    system "go", "mod", "download"
+  end
+
+  def install
+    # The cgo flavour: SQLite FTS5 (mattn/go-sqlite3) and the Speex decoder
+    # are compiled in, so the binary has no runtime dependencies.
+    ENV["CGO_ENABLED"] = "1"
+    ldflags = "-X github.com/wuweidict/wudict/internal/cli.Version=v#{version}"
+    system "go", "build", *std_go_args(ldflags:, tags: "sqlite_fts5")
+  end
+
+  service do
+    # --tray gives the login service the app's menu-bar icon (open, rescan,
+    # quit). Quit exits 0, and a second copy hands over to the running one
+    # with exit 0, so only a failed exit is restarted.
+    run macos: [opt_bin/"wudict", "serve", "--no-browser", "--tray"],
+        linux: [opt_bin/"wudict", "serve", "--no-browser"]
+    keep_alive successful_exit: false
+    log_path var/"log/wudict.log"
+    error_log_path var/"log/wudict.log"
+  end
+
+  test do
+    dicts = testpath/"Dictionaries"
+    dict = dicts/"brew.wudict.md"
+    dict.write <<~MARKDOWN
+      # Brew Test
+      wudict: 1
+      from: en
+      to: en
+
+      ## serendipity
+
+      The faculty of making happy discoveries by accident.
+
+      ## brew
+
+      To make beer by steeping, boiling and fermenting.
+    MARKDOWN
+
+    # Exact search ignores case.
+    assert_match "happy discoveries",
+      shell_output("#{bin}/wudict lookup -format text #{dict} SERENDIPITY")
+
+    # The full-text index needs SQLite FTS5, which only the cgo build has.
+    system bin/"wudict", "ingest", "-fulltext", dict
+    assert_match "steeping",
+      shell_output("#{bin}/wudict fts -format text #{testpath}/.wudict/db/brew fermenting")
+
+    port = free_port
+    url = "http://127.0.0.1:#{port}/api/search?q=brew"
+    with_test_process(bin/"wudict", "serve", "--no-browser", "--no-tray",
+                      "--port", port.to_s, "--dict-dir", dicts.to_s) do
+      50.times do
+        break if quiet_system "curl", "-sf", "-o", File::NULL, url
+
+        sleep 0.2
+      end
+      assert_match "fermenting", shell_output("curl -sf '#{url}'")
+    end
+
+    assert_match "v#{version}", shell_output("#{bin}/wudict --version")
+  end
+end

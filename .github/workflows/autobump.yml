@@ -1,0 +1,49 @@
+# Rendered from Homebrew/brew .github/workflows/tap-new-autobump.yml (2026-11-28).
+# Two deviations:
+# - workflow_dispatch, to bump right after a release instead of waiting for the cron.
+# - TAP_BUMP_TOKEN: a pull request opened with GITHUB_TOKEN starts no workflow
+#   (GitHub's rule against recursive runs), so test-bot would never build its
+#   bottles. Store a fine-grained token for this repository (Contents and Pull
+#   requests: read and write) as the TAP_BUMP_TOKEN secret. Without it the bump
+#   PR still opens; close and reopen it to start test-bot.
+name: brew bump
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/autobump.yml
+  schedule:
+    # Every day at 4:35 UTC
+    - cron: "35 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+
+jobs:
+  autobump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+
+      - name: Set up git
+        id: git_setup
+        uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+
+      - name: Bump formulae and casks
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.TAP_BUMP_TOKEN || secrets.GITHUB_TOKEN }}
+          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
+          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
+          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
+        run: brew bump --no-fork --open-pr --bump-synced --tap="$TAP_NAME"
