@@ -1,5 +1,5 @@
 class Wudict < Formula
-  desc "Local dictionary server for the browser: MDict, StarDict, DSL, ZIM, wuDict Markdown"
+  desc "Local dictionary server for the browser: MDict, StarDict, DSL, ZIM, wudict markdown"
   homepage "https://wudict.legbehindneck.com"
   url "https://github.com/wuweidict/wudict/archive/refs/tags/v3.7.11.tar.gz"
   sha256 "3cb407b75d899c873cfdb1d158cab94bdbaf77052e1b762ccb87966098b4453e"
