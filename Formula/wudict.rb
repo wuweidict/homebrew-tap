@@ -63,6 +63,11 @@ class Wudict < Formula
       To make beer by steeping, boiling and fermenting.
     MARKDOWN
 
+    # The library is ~/.wudict/db on macOS and $XDG_DATA_HOME/wudict/db on
+    # Linux; DB_DIR names one folder for both.
+    library = testpath/"library"
+    ENV["DB_DIR"] = library.to_s
+
     # Exact search ignores case.
     assert_match "happy discoveries",
       shell_output("#{bin}/wudict lookup -format text #{dict} SERENDIPITY")
@@ -70,7 +75,7 @@ class Wudict < Formula
     # The full-text index needs SQLite FTS5, which only the cgo build has.
     system bin/"wudict", "ingest", "-fulltext", dict
     assert_match "steeping",
-      shell_output("#{bin}/wudict fts -format text #{testpath}/.wudict/db/brew fermenting")
+      shell_output("#{bin}/wudict fts -format text #{library}/brew fermenting")
 
     port = free_port
     url = "http://127.0.0.1:#{port}/api/search?q=brew"
