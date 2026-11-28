@@ -11,6 +11,12 @@ class Wudict < Formula
     strategy :github_latest
   end
 
+  bottle do
+    root_url "https://github.com/wuweidict/homebrew-tap/releases/download/wudict-3.7.11"
+    rebuild 1
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ff867268445c3582698bbae5ebdc2ac4d2198fb59c9ef77ee08bb059b3b5221a"
+  end
+
   depends_on "go" => :build
 
   # `test do` serves on a free loopback port; the build itself stays offline
