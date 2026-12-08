@@ -1,8 +1,8 @@
 class Wudict < Formula
   desc "Dictionary server for the browser: MDict, StarDict, DSL, ZIM, wudict markdown"
   homepage "https://wudict.legbehindneck.com"
-  url "https://github.com/wuweidict/wudict/archive/refs/tags/v3.7.11.tar.gz"
-  sha256 "3cb407b75d899c873cfdb1d158cab94bdbaf77052e1b762ccb87966098b4453e"
+  url "https://github.com/wuweidict/wudict/archive/refs/tags/v3.7.12.tar.gz"
+  sha256 "8e5696d8c2781998a93275f7a1d59665e3d39b60503afce6407c61e1030f794a"
   license "GPL-3.0-or-later"
   head "https://github.com/wuweidict/wudict.git", branch: "master"
 
