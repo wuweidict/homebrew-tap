@@ -12,9 +12,9 @@ class Wudict < Formula
   end
 
   bottle do
-    root_url "https://github.com/wuweidict/homebrew-tap/releases/download/wudict-3.7.11"
-    rebuild 1
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "ff867268445c3582698bbae5ebdc2ac4d2198fb59c9ef77ee08bb059b3b5221a"
+    root_url "https://github.com/wuweidict/homebrew-tap/releases/download/wudict-3.7.12"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6fd5c174f5635991c5416c341da9979417fb6b33bbca34dc2e4f313a072b98b9"
+    sha256 cellar: :any,                 x86_64_linux:  "87b66e525a6dd805f8c344c39050532b25864488ec5515f49d25b738385b46a8"
   end
 
   depends_on "go" => :build
